@@ -143,12 +143,34 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 120);
   };
 
-  const makeTitle = (image, fallbackArtist) => {
-    if (image.title && image.title.length > 1) return image.title;
-    return fallbackArtist || image.name || "Kunstwerk";
+  const loadCaptionOverrides = async () => {
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 2500);
+    try {
+      const response = await fetch("/data/collectie-bijschriften.json", {
+        cache: "no-cache",
+        signal: controller.signal,
+      });
+      return response.ok ? await response.json() : {};
+    } catch {
+      return {};
+    } finally {
+      window.clearTimeout(timeout);
+    }
   };
 
-  const renderGallery = (grid, images) => {
+  const captionOverrides = loadCaptionOverrides();
+
+  const makeTitle = (image, fallbackArtist, overrides) => {
+    const custom = overrides && Object.prototype.hasOwnProperty.call(overrides, image.name)
+      ? overrides[image.name]
+      : null;
+    if (typeof custom === "string" && custom.trim()) return custom.trim();
+    if (image.title && image.title.length > 1) return image.title;
+    return image.name || fallbackArtist || "Kunstwerk";
+  };
+
+  const renderGallery = (grid, images, overrides) => {
     const artistName = grid.dataset.artistName || "Kunstwerk";
     grid.innerHTML = "";
 
@@ -160,7 +182,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const fragment = document.createDocumentFragment();
 
     images.forEach((image) => {
-      const title = makeTitle(image, artistName);
+      const title = makeTitle(image, artistName, overrides);
       const figure = document.createElement("figure");
       figure.className = "collection-work-card";
 
@@ -203,8 +225,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const response = await fetch(`/.netlify/functions/bunny-gallery?folder=${encodeURIComponent(folder)}`);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-      const images = await response.json();
-      renderGallery(grid, Array.isArray(images) ? images : []);
+      const [images, captions] = await Promise.all([response.json(), captionOverrides]);
+      renderGallery(grid, Array.isArray(images) ? images : [], captions?.[folder]);
     } catch (error) {
       console.error("Bunny gallery load failed:", error);
       grid.innerHTML = '<p class="collection-loading collection-error">De collectie kon niet automatisch worden geladen. Controleer de Bunny/Netlify instellingen.</p>';
