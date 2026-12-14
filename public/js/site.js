@@ -17,7 +17,7 @@ function setActiveNavLink() {
 function closeMobileMenu(header, toggle) {
   header.classList.remove('is-menu-open');
   toggle.setAttribute('aria-expanded', 'false');
-  toggle.setAttribute('aria-label', 'Menu openen');
+  toggle.setAttribute('aria-label', window.ArtbrokerLanguage?.text('Menu openen') ?? 'Menu openen');
 }
 
 function initMobileMenu() {
@@ -34,7 +34,8 @@ function initMobileMenu() {
   toggle.addEventListener('click', () => {
     const isOpen = header.classList.toggle('is-menu-open');
     toggle.setAttribute('aria-expanded', String(isOpen));
-    toggle.setAttribute('aria-label', isOpen ? 'Menu sluiten' : 'Menu openen');
+    const label = isOpen ? 'Menu sluiten' : 'Menu openen';
+    toggle.setAttribute('aria-label', window.ArtbrokerLanguage?.text(label) ?? label);
   });
 
   nav.querySelectorAll('a').forEach((link) => {

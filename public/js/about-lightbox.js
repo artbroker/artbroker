@@ -24,20 +24,29 @@ function initAboutMediaSlideshow() {
   let loadRequestId = 0;
   const intervalMs = 4500;
 
+  const t = (text) => window.ArtbrokerLanguage?.text(text) ?? text;
+
   function setLoading() {
     viewport.classList.add('is-loading');
     viewport.classList.remove('has-active-video');
-    viewport.innerHTML = '<div class="media-slide-loading">Media laden...</div>';
+    setMessage('media-slide-loading', 'Media laden...');
   }
 
   function setError(message) {
     viewport.classList.remove('is-loading');
     viewport.classList.remove('has-active-video');
-    viewport.innerHTML = `<div class="media-slide-error">${message}</div>`;
+    setMessage('media-slide-error', message);
+  }
+
+  function setMessage(className, message) {
+    const status = document.createElement('div');
+    status.className = className;
+    status.textContent = t(message);
+    viewport.replaceChildren(status);
   }
 
   function normalAlt(item, index) {
-    return item.title || item.name?.replace(/\.[^.]+$/, '') || `Archief media ${index + 1}`;
+    return item.title || item.name?.replace(/\.[^.]+$/, '') || `${t('Archief media')} ${index + 1}`;
   }
 
   function isVideoSlide(slide) {
@@ -360,5 +369,8 @@ function initAboutMediaSlideshow() {
   loadSlidesFromBunny(activeFolder);
 }
 
-window.addEventListener('DOMContentLoaded', initAboutMediaSlideshow);
+window.addEventListener('DOMContentLoaded', async () => {
+  await window.ArtbrokerLanguage?.ready;
+  initAboutMediaSlideshow();
+});
 document.addEventListener('partialsLoaded', initAboutMediaSlideshow);

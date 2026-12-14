@@ -21,7 +21,7 @@ const { head, scripts = [] } = Astro.props;
     <slot />
     <Footer />
 
-    <script is:inline src="/js/site.js" defer></script>
+    <script is:inline src="/js/site.js?v=language-1" defer></script>
     {scripts.map((script) => <script is:inline src={script} defer></script>)}
   </body>
 </html>

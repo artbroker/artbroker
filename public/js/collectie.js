@@ -1,15 +1,18 @@
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+  const i18n = window.ArtbrokerLanguage;
+  await i18n?.ready;
+  const t = (text) => i18n?.text(text) ?? text;
   const panels = Array.from(document.querySelectorAll(".artist-panel"));
 
   const preview = document.createElement("dialog");
   preview.className = "collection-photo-preview";
-  preview.setAttribute("aria-label", "Vergrote foto");
+  preview.setAttribute("aria-label", t("Vergrote foto"));
 
   const previewImage = document.createElement("img");
   const closePreview = document.createElement("button");
   closePreview.type = "button";
   closePreview.className = "collection-photo-close";
-  closePreview.setAttribute("aria-label", "Vergrote foto sluiten");
+  closePreview.setAttribute("aria-label", t("Vergrote foto sluiten"));
   closePreview.textContent = "×";
   closePreview.autofocus = true;
   const setPreviewRatio = (image) => {
@@ -164,7 +167,14 @@ document.addEventListener("DOMContentLoaded", () => {
   const makeTitle = (image, fallbackArtist, custom) => {
     if (typeof custom === "string" && custom.trim()) return custom.trim();
     if (image.title && image.title.length > 1) return image.title;
-    return image.name || fallbackArtist || "Kunstwerk";
+    return image.name || fallbackArtist || t("Kunstwerk");
+  };
+
+  const showGalleryMessage = (grid, message, isError = false) => {
+    const status = document.createElement("p");
+    status.className = isError ? "collection-loading collection-error" : "collection-loading";
+    status.textContent = t(message);
+    grid.replaceChildren(status);
   };
 
   const renderGallery = (grid, images, overrides) => {
@@ -172,7 +182,7 @@ document.addEventListener("DOMContentLoaded", () => {
     grid.innerHTML = "";
 
     if (!images.length) {
-      grid.innerHTML = '<p class="collection-loading">Er zijn nog geen afbeeldingen gevonden voor deze collectie.</p>';
+      showGalleryMessage(grid, "Er zijn nog geen afbeeldingen gevonden voor deze collectie.");
       return;
     }
 
@@ -182,7 +192,10 @@ document.addEventListener("DOMContentLoaded", () => {
       const custom = overrides && Object.prototype.hasOwnProperty.call(overrides, image.name)
         ? overrides[image.name]
         : null;
-      const title = makeTitle(image, artistName, custom);
+      const rawTitle = makeTitle(image, artistName, custom);
+      const title = typeof custom === "string" && custom.trim()
+        ? i18n?.caption(rawTitle) ?? rawTitle
+        : rawTitle;
       const sold = typeof custom === "string"
         && /\bverkocht\b/i.test(custom)
         && !/\bniet\s+verkocht\b/i.test(custom);
@@ -202,7 +215,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const photoButton = document.createElement("button");
       photoButton.type = "button";
       photoButton.className = "collection-photo-open";
-      photoButton.setAttribute("aria-label", `Vergroot foto: ${title}`);
+      photoButton.setAttribute("aria-label", `${t("Vergroot foto")}: ${title}`);
       photoButton.setAttribute("aria-haspopup", "dialog");
       photoButton.append(img);
       if (sold) {
@@ -210,7 +223,7 @@ document.addEventListener("DOMContentLoaded", () => {
         badge.className = "collection-sold-badge";
         const label = document.createElement("span");
         label.className = "collection-sold-ribbon";
-        label.textContent = "VERKOCHT";
+        label.textContent = t("VERKOCHT");
         badge.append(label);
         badge.setAttribute("aria-hidden", "true");
         photoButton.append(badge);
@@ -242,7 +255,7 @@ document.addEventListener("DOMContentLoaded", () => {
       renderGallery(grid, Array.isArray(images) ? images : [], captions?.[folder]);
     } catch (error) {
       console.error("Bunny gallery load failed:", error);
-      grid.innerHTML = '<p class="collection-loading collection-error">De collectie kon niet automatisch worden geladen. Controleer de Bunny/Netlify instellingen.</p>';
+      showGalleryMessage(grid, "De collectie kon niet automatisch worden geladen. Controleer de Bunny/Netlify instellingen.", true);
     }
   };
 

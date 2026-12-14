@@ -10,11 +10,13 @@ function initContactForm() {
     return;
   }
 
+  const t = (text) => window.ArtbrokerLanguage?.text(text) ?? text;
+
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
 
     status.classList.remove('error');
-    status.textContent = 'Bericht wordt verstuurd...';
+    status.textContent = t('Bericht wordt verstuurd...');
 
     const formData = new FormData(form);
 
@@ -34,10 +36,10 @@ function initContactForm() {
       }
 
       form.reset();
-      status.textContent = 'Dankjewel, je mail is verstuurd.';
+      status.textContent = t('Dankjewel, je mail is verstuurd.');
     } catch (error) {
       status.classList.add('error');
-      status.textContent = 'Er ging iets mis. Probeer het opnieuw of mail naar info@artbroker-int.nl.';
+      status.textContent = t('Er ging iets mis. Probeer het opnieuw of mail naar info@artbroker-int.nl.');
     }
   });
 }
