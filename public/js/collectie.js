@@ -1,6 +1,44 @@
 document.addEventListener("DOMContentLoaded", () => {
   const panels = Array.from(document.querySelectorAll(".artist-panel"));
 
+  const preview = document.createElement("dialog");
+  preview.className = "collection-photo-preview";
+  preview.setAttribute("aria-label", "Vergrote foto");
+
+  const previewImage = document.createElement("img");
+  const closePreview = document.createElement("button");
+  closePreview.type = "button";
+  closePreview.className = "collection-photo-close";
+  closePreview.setAttribute("aria-label", "Vergrote foto sluiten");
+  closePreview.textContent = "×";
+  closePreview.autofocus = true;
+  preview.append(previewImage, closePreview);
+  document.body.append(preview);
+
+  let previewTrigger;
+  const openPreview = (trigger, image) => {
+    if (preview.open) return;
+
+    previewTrigger = trigger;
+    previewImage.alt = image.alt;
+    previewImage.src = image.currentSrc || image.src;
+    preview.showModal();
+    document.documentElement.classList.add("collection-preview-open");
+  };
+
+  closePreview.addEventListener("click", () => preview.close());
+  preview.addEventListener("click", (event) => {
+    if (event.target === preview) preview.close();
+  });
+  preview.addEventListener("close", () => {
+    if (preview.open) return;
+    document.documentElement.classList.remove("collection-preview-open");
+    previewImage.removeAttribute("src");
+    previewImage.alt = "";
+    previewTrigger?.focus({ preventScroll: true });
+    previewTrigger = undefined;
+  });
+
   const setToggleClosingState = (panel) => {
     const summary = panel.querySelector('summary');
     if (!summary) {
@@ -128,7 +166,15 @@ document.addEventListener("DOMContentLoaded", () => {
       const caption = document.createElement("figcaption");
       caption.textContent = title;
 
-      figure.append(img, caption);
+      const photoButton = document.createElement("button");
+      photoButton.type = "button";
+      photoButton.className = "collection-photo-open";
+      photoButton.setAttribute("aria-label", `Vergroot foto: ${title}`);
+      photoButton.setAttribute("aria-haspopup", "dialog");
+      photoButton.append(img);
+      photoButton.addEventListener("click", () => openPreview(photoButton, img));
+
+      figure.append(photoButton, caption);
       fragment.appendChild(figure);
     });
 
