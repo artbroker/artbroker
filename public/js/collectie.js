@@ -12,6 +12,13 @@ document.addEventListener("DOMContentLoaded", () => {
   closePreview.setAttribute("aria-label", "Vergrote foto sluiten");
   closePreview.textContent = "×";
   closePreview.autofocus = true;
+  const setPreviewRatio = (image) => {
+    const ratio = image.naturalWidth && image.naturalHeight
+      ? image.naturalWidth / image.naturalHeight
+      : 1;
+    previewImage.style.setProperty("--collection-photo-ratio", ratio);
+  };
+  previewImage.addEventListener("load", () => setPreviewRatio(previewImage));
   preview.append(previewImage, closePreview);
   document.body.append(preview);
 
@@ -20,6 +27,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (preview.open) return;
 
     previewTrigger = trigger;
+    setPreviewRatio(image);
     previewImage.alt = image.alt;
     previewImage.src = image.currentSrc || image.src;
     preview.showModal();
