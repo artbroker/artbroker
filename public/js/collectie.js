@@ -161,10 +161,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const captionOverrides = loadCaptionOverrides();
 
-  const makeTitle = (image, fallbackArtist, overrides) => {
-    const custom = overrides && Object.prototype.hasOwnProperty.call(overrides, image.name)
-      ? overrides[image.name]
-      : null;
+  const makeTitle = (image, fallbackArtist, custom) => {
     if (typeof custom === "string" && custom.trim()) return custom.trim();
     if (image.title && image.title.length > 1) return image.title;
     return image.name || fallbackArtist || "Kunstwerk";
@@ -182,7 +179,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const fragment = document.createDocumentFragment();
 
     images.forEach((image) => {
-      const title = makeTitle(image, artistName, overrides);
+      const custom = overrides && Object.prototype.hasOwnProperty.call(overrides, image.name)
+        ? overrides[image.name]
+        : null;
+      const title = makeTitle(image, artistName, custom);
+      const sold = typeof custom === "string"
+        && /\bverkocht\b/i.test(custom)
+        && !/\bniet\s+verkocht\b/i.test(custom);
       const figure = document.createElement("figure");
       figure.className = "collection-work-card";
 
@@ -202,6 +205,16 @@ document.addEventListener("DOMContentLoaded", () => {
       photoButton.setAttribute("aria-label", `Vergroot foto: ${title}`);
       photoButton.setAttribute("aria-haspopup", "dialog");
       photoButton.append(img);
+      if (sold) {
+        const badge = document.createElement("span");
+        badge.className = "collection-sold-badge";
+        const label = document.createElement("span");
+        label.className = "collection-sold-ribbon";
+        label.textContent = "VERKOCHT";
+        badge.append(label);
+        badge.setAttribute("aria-hidden", "true");
+        photoButton.append(badge);
+      }
       photoButton.addEventListener("click", () => openPreview(photoButton, img));
 
       figure.append(photoButton, caption);
