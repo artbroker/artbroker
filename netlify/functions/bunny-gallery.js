@@ -35,7 +35,7 @@ function storagePathFor(storageZone, folder) {
   return `${encodeURIComponent(storageZone)}/${cleanFolder}`;
 }
 
-exports.handler = async (event) => {
+export const handler = async (event) => {
   try {
     const folder = event.queryStringParameters?.folder;
 
