@@ -9,27 +9,68 @@
         <span><b>Email:</b> <a href="mailto:info@artbroker-int.nl">info@artbroker-int.nl</a></span>
         <span><b>KvK 's-Hertogenbosch:</b> 16061175</span>
         <span><b>BTW nr:</b> NL001744433B14</span>
-        <span><a class="footer-privacy-link" href="/privacy.html">Privacy &amp; cookies</a></span>
       </div>
     </div>
 
-    <a class="footer-social-link" href="https://www.tiktok.com/@art.broker" target="_blank" rel="noopener noreferrer" aria-label="Volg Artbroker International op TikTok">
-      <svg class="footer-social-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <path d="M16.7 3c.2 1.5 1 2.8 2.1 3.7.7.6 1.5 1 2.5 1.2v3.6c-1.8-.1-3.4-.7-4.6-1.7v5.8c0 3.3-2.5 5.4-5.5 5.4-2.9 0-5.2-2-5.2-4.9 0-3.3 2.9-5.4 6.2-4.8v3.7c-1.4-.4-2.5.4-2.5 1.5 0 .9.7 1.5 1.6 1.5 1 0 1.8-.7 1.8-2V3h3.6Z" />
-      </svg>
-      <span>TikTok</span>
-    </a>
+    <div class="footer-links">
+      <a class="footer-social-link" href="https://www.tiktok.com/@art.broker" target="_blank" rel="noopener noreferrer" aria-label="Volg Artbroker International op TikTok">
+        <svg class="footer-social-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M16.7 3c.2 1.5 1 2.8 2.1 3.7.7.6 1.5 1 2.5 1.2v3.6c-1.8-.1-3.4-.7-4.6-1.7v5.8c0 3.3-2.5 5.4-5.5 5.4-2.9 0-5.2-2-5.2-4.9 0-3.3 2.9-5.4 6.2-4.8v3.7c-1.4-.4-2.5.4-2.5 1.5 0 .9.7 1.5 1.6 1.5 1 0 1.8-.7 1.8-2V3h3.6Z" />
+        </svg>
+        <span>TikTok</span>
+      </a>
+      <a class="footer-privacy-link" href="/privacy.html">Privacy &amp; cookies</a>
+    </div>
   </div>
 </footer>
 
 <style>
-  .footer-details .footer-privacy-link {
+  .footer-simple {
+    width: min(1320px, calc(100% - 40px));
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: clamp(16px, 4vw, 32px);
+  }
+  .footer-info {
+    gap: 10px;
+  }
+  .footer-links {
+    display: grid;
+    justify-items: end;
+    align-content: start;
+    gap: 8px;
+    text-align: right;
+    min-width: 0;
+    padding-inline-end: calc(var(--language-size, 48px) + 12px);
+  }
+  .footer-links .footer-social-link {
+    padding: 0;
+    line-height: 1.45;
+  }
+  .footer-privacy-link {
     color: var(--gold-dark);
+    font-size: 13px;
+    line-height: 1.45;
     text-decoration: underline;
     text-underline-offset: 3px;
+    overflow-wrap: anywhere;
   }
-  .footer-details .footer-privacy-link:focus-visible {
+  .footer-privacy-link:focus-visible {
     outline: 2px solid var(--gold);
     outline-offset: 3px;
+  }
+  @media (max-width: 980px) {
+    .footer-simple { width: calc(100% - 28px); }
+    .site-footer {
+      padding-bottom: calc(var(--language-size, 44px) + var(--language-bottom, 18px) + 12px);
+    }
+    .footer-links {
+      max-width: min(40vw, 170px);
+      padding-inline-end: 0;
+    }
+    .footer-privacy-link { font-size: 12px; }
+    .footer-details span { overflow-wrap: anywhere; }
   }
 </style>
