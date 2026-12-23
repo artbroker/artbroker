@@ -376,3 +376,91 @@ html.collection-preview-open {
   font: 32px / 1 system-ui, sans-serif;
   cursor: pointer;
 }
+
+/* Artworks remain clickable in the lightbox; the title is a shareable link. */
+.collection-work-card figcaption a:hover,
+.collection-work-card figcaption a:focus-visible {
+  text-decoration: underline;
+}
+
+.collection-photo-preview {
+  --preview-bottom: calc(62px + max(8px, env(safe-area-inset-bottom)));
+}
+.collection-photo-preview img {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.collection-photo-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  background: rgba(27, 29, 31, .92);
+  color: #fffaf1;
+  font: 36px / 1 system-ui, sans-serif;
+  cursor: pointer;
+}
+.collection-photo-nav[hidden] { display: none; }
+.collection-photo-previous { left: max(12px, env(safe-area-inset-left)); }
+.collection-photo-next { right: max(12px, env(safe-area-inset-right)); }
+.collection-photo-nav:focus-visible,
+.collection-photo-caption a:focus-visible,
+.collection-retry:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+.collection-photo-caption {
+  position: absolute;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(82%, 760px);
+  text-align: center;
+  color: #fffaf1;
+  cursor: default;
+  font-size: clamp(12px, 2vw, 15px);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.collection-photo-caption a {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.collection-photo-count {
+  display: block;
+  font-size: 12px;
+  margin-top: 4px;
+  opacity: .85;
+}
+.collection-retry {
+  grid-column: 1 / -1;
+  justify-self: start;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  background: var(--bg-soft);
+  color: var(--gold-dark);
+  padding: 10px 16px;
+  cursor: pointer;
+  font: inherit;
+}
+@media (max-width: 680px) {
+  .collection-photo-nav {
+    top: auto;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: 44px;
+    height: 44px;
+    transform: none;
+  }
+  .collection-photo-caption { width: calc(100% - 124px); }
+}

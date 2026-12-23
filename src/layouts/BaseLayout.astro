@@ -7,13 +7,14 @@ import LanguageSwitcher from '../components/LanguageSwitcher.astro';
 interface Props {
   head: string;
   scripts?: string[];
+  lang?: string;
 }
 
-const { head, scripts = [] } = Astro.props;
+const { head, scripts = [], lang = 'nl' } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="nl">
+<html lang={lang}>
   <head>
     <Fragment set:html={head} />
   </head>
@@ -23,7 +24,7 @@ const { head, scripts = [] } = Astro.props;
     <Footer />
     <LanguageSwitcher />
 
-    <script is:inline src="/js/language.js?v=globe-1" defer></script>
+    <script is:inline src="/js/language.js?v=globe-2" defer></script>
 
     <script is:inline src="/js/site.js?v=language-1" defer></script>
     {scripts.map((script) => <script is:inline src={script} defer></script>)}

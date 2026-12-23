@@ -4,14 +4,15 @@
   const pageURL = new URL(window.location.href);
   let stored;
   try { stored = window.localStorage.getItem(preferenceKey); } catch {}
-  const requested = pageURL.searchParams.get("lang") ?? stored ?? "nl";
+  const artworkRoute = pageURL.pathname.match(/^\/kunstwerk\/(nl|en|es|de|it)\//u);
+  const requested = artworkRoute?.[1] ?? pageURL.searchParams.get("lang") ?? stored ?? "nl";
   const selected = languages.has(requested) ? requested : "nl";
-  if (pageURL.searchParams.has("lang") && languages.has(requested)) {
+  if ((artworkRoute || pageURL.searchParams.has("lang")) && languages.has(requested)) {
     try { window.localStorage.setItem(preferenceKey, selected); } catch {}
   }
 
   let dictionary = {};
-  let language = "nl";
+  let language = artworkRoute ? selected : "nl";
   const normalize = (text) => text.replace(/\s+/gu, " ").trim();
   const text = (source) => {
     const key = normalize(source);
@@ -64,7 +65,7 @@
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 2800);
     try {
-      const response = await fetch(`/data/i18n/${selected}.json?v=1`, { signal: controller.signal });
+      const response = await fetch(`/data/i18n/${selected}.json?v=2`, { signal: controller.signal });
       if (!response.ok) return;
       const values = await response.json();
       if (!values || typeof values !== "object" || Array.isArray(values)) return;
@@ -87,7 +88,12 @@
     select(locale) {
       if (!languages.has(locale)) return;
       const next = new URL(window.location.href);
-      next.searchParams.set("lang", locale);
+      if (artworkRoute) {
+        next.pathname = next.pathname.replace(/^\/kunstwerk\/(nl|en|es|de|it)\//u, `/kunstwerk/${locale}/`);
+        next.searchParams.delete("lang");
+      } else {
+        next.searchParams.set("lang", locale);
+      }
       window.location.assign(next.href);
     },
     caption(source) {

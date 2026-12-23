@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import { artworks, locales, artworkPath, artworkUrl, collectionPath, captionFor, tr, isSold, escapeHtml } from '../../../../lib/artwork-catalog.mjs';
+
+export function getStaticPaths() {
+  return artworks.flatMap((item) => locales.map((locale) => ({
+    params: { locale, artist: item.artist, work: item.key },
+    props: { item, locale },
+  })));
+}
+
+const { item, locale } = Astro.props;
+const caption = captionFor(locale, item.caption);
+const t = (source: string) => tr(locale, source);
+const escaped = escapeHtml;
+const pageTitle = `${caption.title} – ${item.artistName} | Artbroker International`;
+const description = `${caption.full} — ${item.artistName}. ${t("Bekijk dit kunstwerk uit de collectie van Artbroker International.")}`;
+const canonical = artworkUrl(locale, item);
+const alternate = locales.map((language) =>
+  `<link rel="alternate" hreflang="${language}" href="${escaped(artworkUrl(language, item))}" />`
+).join('');
+const head = `<meta charset="UTF-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n  <title>${escaped(pageTitle)}</title>\n  <meta name="description" content="${escaped(description)}" />\n  <link rel="canonical" href="${escaped(canonical)}" />\n  ${alternate}\n  <link rel="alternate" hreflang="x-default" href="${escaped(artworkUrl("nl", item))}" />\n  <meta property="og:type" content="website" />\n  <meta property="og:site_name" content="Artbroker International" />\n  <meta property="og:title" content="${escaped(pageTitle)}" />\n  <meta property="og:description" content="${escaped(description)}" />\n  <meta property="og:url" content="${escaped(canonical)}" />\n  <meta property="og:image" content="${escaped(item.image)}" />\n  <meta property="og:image:alt" content="${escaped(caption.title)}" />\n  <meta name="twitter:card" content="summary_large_image" />\n  <meta name="twitter:title" content="${escaped(pageTitle)}" />\n  <meta name="twitter:description" content="${escaped(description)}" />\n  <meta name="twitter:image" content="${escaped(item.image)}" />\n  <meta name="theme-color" content="#fffaf1" />\n  <link rel="icon" href="https://Artbroker.b-cdn.net/Logo%20e.d./favicon2.ico" />\n  <link rel="preconnect" href="https://Artbroker.b-cdn.net" crossorigin />\n  <link rel="stylesheet" href="/css/base.css" />\n  <link rel="stylesheet" href="/css/header.css" />\n  <link rel="stylesheet" href="/css/collectie.css?v=collectie-upgrade-2" />\n  <link rel="stylesheet" href="/css/footer.css" />\n  <link rel="stylesheet" href="/css/buttons.css" />\n  <link rel="stylesheet" href="/css/premium.css" />`;
+---
+<BaseLayout head={head} lang={locale}>
+  <main class="collectie-page">
+    <article class="container artwork-detail" translate="no">
+      <a class="artwork-back" href={collectionPath(locale, item)}>← {t("Terug naar collectie")}</a>
+      <div class="artwork-layout">
+        <figure class="artwork-figure">
+          <img src={item.image} alt={caption.title + " – " + item.artistName} fetchpriority="high" decoding="async" />
+          {isSold(item.caption) && <div class="collection-sold-badge" aria-hidden="true"><span class="collection-sold-ribbon">{t("VERKOCHT")}</span></div>}
+        </figure>
+        <section class="artwork-info">
+          <p class="artwork-eyebrow">{item.artistName}</p>
+          <h1>{caption.title}</h1>
+          {caption.details.length > 0 && <p class="artwork-caption">{caption.details.join(" · ")}</p>}
+          <p>{t("Bekijk dit kunstwerk uit de collectie van Artbroker International.")}</p>
+          {item.bio && <p class="artwork-bio">{t(item.bio)}</p>}
+          <a class="artwork-more" href={collectionPath(locale, item)}>{t("Meer kunstwerken van")} {item.artistName} →</a>
+        </section>
+      </div>
+    </article>
+  </main>
+</BaseLayout>
+<style>
+  .artwork-detail { max-width: 1160px; padding-block: 56px 88px; overflow-wrap: anywhere; }
+  .artwork-back { color: var(--gold-dark); font-weight: 700; display: inline-block; padding: 10px 0; margin-bottom: 28px; }
+  .artwork-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(26px, 6vw, 70px); align-items: start; }
+  .artwork-figure { position: relative; min-width: 0; background: var(--bg-soft); border: 1px solid var(--premium-card-border); border-radius: var(--premium-radius); box-shadow: var(--premium-card-shadow); overflow: hidden; }
+  .artwork-figure img { display: block; width: 100%; max-height: 76vh; object-fit: contain; }
+  .artwork-info { display: grid; gap: 18px; padding-top: 10px; color: var(--muted); font-size: 17px; line-height: 1.7; }
+  .artwork-eyebrow { color: var(--gold-dark); letter-spacing: .11em; text-transform: uppercase; font-weight: 800; }
+  .artwork-info h1 { color: var(--ink); font: 400 clamp(36px, 5vw, 64px)/1.05 var(--serif); letter-spacing: -.035em; }
+  .artwork-caption { color: var(--gold-dark); font-weight: 700; }
+  .artwork-more { color: var(--gold-dark); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  .artwork-more:focus-visible, .artwork-back:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+  @media (max-width: 760px) {
+    .artwork-detail { padding-block: 30px 70px; }
+    .artwork-layout { grid-template-columns: 1fr; }
+    .artwork-info { padding-top: 0; font-size: 16px; }
+    .artwork-figure img { max-height: 66vh; }
+  }
+</style>

@@ -15,31 +15,93 @@ document.addEventListener("DOMContentLoaded", async () => {
   closePreview.setAttribute("aria-label", t("Vergrote foto sluiten"));
   closePreview.textContent = "×";
   closePreview.autofocus = true;
-  const setPreviewRatio = (image) => {
-    const ratio = image.naturalWidth && image.naturalHeight
-      ? image.naturalWidth / image.naturalHeight
-      : 1;
-    previewImage.style.setProperty("--collection-photo-ratio", ratio);
-  };
-  previewImage.addEventListener("load", () => setPreviewRatio(previewImage));
-  preview.append(previewImage, closePreview);
+  const previous = document.createElement("button");
+  const next = document.createElement("button");
+  for (const [button, className, label, glyph] of [
+    [previous, "collection-photo-previous", "Vorig kunstwerk", "‹"],
+    [next, "collection-photo-next", "Volgend kunstwerk", "›"],
+  ]) {
+    button.type = "button";
+    button.className = `collection-photo-nav ${className}`;
+    button.setAttribute("aria-label", t(label));
+    button.textContent = glyph;
+  }
+  const previewCaption = document.createElement("div");
+  previewCaption.className = "collection-photo-caption";
+  previewCaption.setAttribute("aria-live", "polite");
+  const previewTitle = document.createElement("a");
+  const previewCount = document.createElement("span");
+  previewCount.className = "collection-photo-count";
+  previewCaption.append(previewTitle, previewCount);
+  preview.append(previewImage, previous, next, previewCaption, closePreview);
   document.body.append(preview);
 
-  let previewTrigger;
-  const openPreview = (trigger, image) => {
-    if (preview.open) return;
+  const setPreviewRatio = (image) => {
+    if (image.naturalWidth && image.naturalHeight) {
+      previewImage.style.setProperty("--collection-photo-ratio", image.naturalWidth / image.naturalHeight);
+    } else {
+      previewImage.style.removeProperty("--collection-photo-ratio");
+    }
+  };
+  previewImage.addEventListener("load", () => setPreviewRatio(previewImage));
 
-    previewTrigger = trigger;
-    setPreviewRatio(image);
-    previewImage.alt = image.alt;
-    previewImage.src = image.currentSrc || image.src;
+  let previewTrigger;
+  let previewWorks = [];
+  let previewIndex = 0;
+  const showPreviewWork = (index) => {
+    if (!previewWorks.length) return;
+    previewIndex = (index + previewWorks.length) % previewWorks.length;
+    const work = previewWorks[previewIndex];
+    setPreviewRatio(work.img);
+    previewImage.alt = work.title;
+    previewImage.src = work.url;
+    previewTitle.href = work.href;
+    previewTitle.textContent = work.title;
+    previewCount.textContent = `${previewIndex + 1} / ${previewWorks.length}`;
+    previous.hidden = next.hidden = previewWorks.length < 2;
+  };
+  const movePreview = (delta) => {
+    if (preview.open && previewWorks.length > 1) showPreviewWork(previewIndex + delta);
+  };
+  const openPreview = (works, index) => {
+    if (preview.open || !works[index]) return;
+    previewWorks = works;
+    previewTrigger = works[index].trigger;
+    showPreviewWork(index);
     preview.showModal();
     document.documentElement.classList.add("collection-preview-open");
   };
+  previous.addEventListener("click", () => movePreview(-1));
+  next.addEventListener("click", () => movePreview(1));
+  preview.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      movePreview(event.key === "ArrowLeft" ? -1 : 1);
+    }
+  });
 
+  let touchStart = null;
+  let swipedAt = 0;
+  previewImage.addEventListener("touchstart", (event) => {
+    if (event.touches.length !== 1) { touchStart = null; return; }
+    const touch = event.touches[0];
+    touchStart = { x: touch.clientX, y: touch.clientY };
+  }, { passive: true });
+  previewImage.addEventListener("touchcancel", () => { touchStart = null; }, { passive: true });
+  previewImage.addEventListener("touchend", (event) => {
+    if (!touchStart || event.changedTouches.length !== 1) { touchStart = null; return; }
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - touchStart.x;
+    const dy = touch.clientY - touchStart.y;
+    touchStart = null;
+    if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      swipedAt = Date.now();
+      movePreview(dx < 0 ? 1 : -1);
+    }
+  }, { passive: true });
   closePreview.addEventListener("click", () => preview.close());
   preview.addEventListener("click", (event) => {
-    if (event.target === preview) preview.close();
+    if (event.target === preview && Date.now() - swipedAt > 350) preview.close();
   });
   preview.addEventListener("close", () => {
     if (preview.open) return;
@@ -48,6 +110,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     previewImage.alt = "";
     previewTrigger?.focus({ preventScroll: true });
     previewTrigger = undefined;
+    previewWorks = [];
+    touchStart = null;
+    swipedAt = 0;
   });
 
   const setToggleClosingState = (panel) => {
@@ -128,22 +193,36 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     summary.addEventListener("click", (event) => {
       event.preventDefault();
-      animatePanel(panel, !panel.open);
+      if (panel.classList.contains("is-animating")) return;
+      const shouldOpen = !panel.open;
+      animatePanel(panel, shouldOpen);
+      if (shouldOpen) {
+        const grid = panel.querySelector(".collection-work-grid");
+        if (grid) loadGallery(grid);
+      }
     });
   });
 
-  const openPanelFromHash = () => {
-    const hash = window.location.hash;
+  const openPanelFromHash = async () => {
+    const hash = window.location.hash.slice(1);
     if (!hash) return;
-
-    const panel = document.querySelector(hash);
-    if (!panel || panel.tagName.toLowerCase() !== "details") return;
-
+    let id;
+    try { id = decodeURIComponent(hash); } catch { return; }
+    const panel = document.getElementById(id);
+    if (!panel || !panel.matches("details.artist-panel")) return;
     animatePanel(panel, true, true);
-
-    window.setTimeout(() => {
-      panel.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 120);
+    const grid = panel.querySelector(".collection-work-grid");
+    const wanted = new URL(location.href).searchParams.get("werk");
+    const loading = grid ? loadGallery(grid) : Promise.resolve([]);
+    if (!wanted) window.setTimeout(() => panel.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+    const works = await loading;
+    if (wanted && location.hash.slice(1) === hash && panel.open) {
+      const index = works.findIndex((work) => work.name === wanted);
+      if (index !== -1) {
+        works[index].trigger.scrollIntoView({ block: "center", behavior: "instant" });
+        openPreview(works, index);
+      } else panel.scrollIntoView({ block: "start" });
+    }
   };
 
   const loadCaptionOverrides = async () => {
@@ -162,7 +241,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   };
 
-  const captionOverrides = loadCaptionOverrides();
+  let captionOverrides;
+  const getCaptionOverrides = () => captionOverrides ??= loadCaptionOverrides();
 
   const makeTitle = (image, fallbackArtist, custom) => {
     if (typeof custom === "string" && custom.trim()) return custom.trim();
@@ -170,11 +250,37 @@ document.addEventListener("DOMContentLoaded", async () => {
     return image.name || fallbackArtist || t("Kunstwerk");
   };
 
+  // Stable key from exact Bunny filename, shared with build-time catalogue.
+  const workKey = (name) => {
+    let hash = 2166136261;
+    for (let i = 0; i < name.length; i++) hash = Math.imul(hash ^ name.charCodeAt(i), 16777619);
+    const slug = name.replace(/\.[^.]+$/, "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70).replace(/-$/, "") || "kunstwerk";
+    return `${slug}-${(hash >>> 0).toString(16).padStart(8, "0")}`;
+  };
+  const locale = () => i18n?.current || "nl";
+  const artworkLink = (grid, image, custom) => {
+    const artist = grid.closest(".artist-panel").id;
+    if (typeof custom === "string" && custom.trim() && /\.(?:jpe?g|png|webp|gif|avif)$/i.test(image.name)) {
+      return `/kunstwerk/${locale()}/${artist}/${workKey(image.name)}.html`;
+    }
+    const params = new URLSearchParams({ lang: locale(), werk: image.name });
+    return `/collectie.html?${params}#${artist}`;
+  };
+
   const showGalleryMessage = (grid, message, isError = false) => {
     const status = document.createElement("p");
     status.className = isError ? "collection-loading collection-error" : "collection-loading";
     status.textContent = t(message);
     grid.replaceChildren(status);
+    if (isError) {
+      const retry = document.createElement("button");
+      retry.type = "button";
+      retry.className = "collection-retry";
+      retry.textContent = t("Opnieuw proberen");
+      retry.addEventListener("click", () => loadGallery(grid));
+      grid.append(retry);
+    }
   };
 
   const renderGallery = (grid, images, overrides) => {
@@ -183,10 +289,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (!images.length) {
       showGalleryMessage(grid, "Er zijn nog geen afbeeldingen gevonden voor deze collectie.");
-      return;
+      return [];
     }
 
     const fragment = document.createDocumentFragment();
+    const works = [];
 
     images.forEach((image) => {
       const custom = overrides && Object.prototype.hasOwnProperty.call(overrides, image.name)
@@ -201,16 +308,20 @@ document.addEventListener("DOMContentLoaded", async () => {
         && !/\bniet\s+verkocht\b/i.test(custom);
       const figure = document.createElement("figure");
       figure.className = "collection-work-card";
+      const href = artworkLink(grid, image, custom);
 
       const img = document.createElement("img");
       img.src = image.url;
       img.alt = title;
       img.loading = "lazy";
       img.decoding = "async";
-      img.fetchPriority = "low";
+      img.fetchPriority = works.length === 0 ? "auto" : "low";
 
       const caption = document.createElement("figcaption");
-      caption.textContent = title;
+      const captionLink = document.createElement("a");
+      captionLink.href = href;
+      captionLink.textContent = title;
+      caption.append(captionLink);
 
       const photoButton = document.createElement("button");
       photoButton.type = "button";
@@ -228,7 +339,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         badge.setAttribute("aria-hidden", "true");
         photoButton.append(badge);
       }
-      photoButton.addEventListener("click", () => openPreview(photoButton, img));
+      const index = works.length;
+      works.push({ trigger: photoButton, img, title, href, url: image.url, name: image.name });
+      photoButton.addEventListener("click", () => openPreview(works, index));
 
       figure.append(photoButton, caption);
       fragment.appendChild(figure);
@@ -241,25 +354,49 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (content && content.style.height && content.style.height !== "auto") {
       content.style.height = `${content.scrollHeight}px`;
     }
+    return works;
   };
 
-  const loadGallery = async (grid) => {
+  // Request a folder only on opening; reuse loaded cards, allow retries.
+  const galleryLoads = new WeakMap();
+  const loadGallery = (grid) => {
     const folder = grid.dataset.bunnyFolder;
-    if (!folder) return;
+    if (!folder) return Promise.resolve([]);
+    if (galleryLoads.has(grid)) return galleryLoads.get(grid);
 
-    try {
-      const response = await fetch(`/.netlify/functions/bunny-gallery?folder=${encodeURIComponent(folder)}`);
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-      const [images, captions] = await Promise.all([response.json(), captionOverrides]);
-      renderGallery(grid, Array.isArray(images) ? images : [], captions?.[folder]);
-    } catch (error) {
-      console.error("Bunny gallery load failed:", error);
-      showGalleryMessage(grid, "De collectie kon niet automatisch worden geladen. Controleer de Bunny/Netlify instellingen.", true);
-    }
+    const loading = (async () => {
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 15000);
+      grid.setAttribute("aria-busy", "true");
+      showGalleryMessage(grid, "Collectie wordt geladen…");
+      try {
+        const [images, captions] = await Promise.all([
+          fetch(`/.netlify/functions/bunny-gallery?folder=${encodeURIComponent(folder)}`, { signal: controller.signal })
+            .then((response) => {
+              if (!response.ok) throw new Error(`HTTP ${response.status}`);
+              return response.json();
+            }),
+          getCaptionOverrides(),
+        ]);
+        return renderGallery(grid, Array.isArray(images) ? images : [], captions?.[folder]);
+      } catch (error) {
+        console.error("Bunny gallery load failed:", error);
+        galleryLoads.delete(grid);
+        showGalleryMessage(grid, "De collectie kon niet automatisch worden geladen. Controleer de Bunny/Netlify instellingen.", true);
+        return [];
+      } finally {
+        window.clearTimeout(timer);
+        grid.removeAttribute("aria-busy");
+      }
+    })();
+    galleryLoads.set(grid, loading);
+    return loading;
   };
 
-  document.querySelectorAll(".collection-work-grid[data-bunny-folder]").forEach(loadGallery);
+  for (const panel of panels.filter((panel) => panel.open)) {
+    const grid = panel.querySelector(".collection-work-grid");
+    if (grid) loadGallery(grid);
+  }
 
   const jumpToTopButton = document.querySelector(".jump-to-top");
 
