@@ -48,7 +48,7 @@
 
   // Use the same URLs and preserve artist anchors. Carry the locale even if storage is unavailable.
   const keepLanguageOnSiteLinks = () => {
-    const routes = /^\/(?:$|(?:index|collectie|diensten|about|contact)(?:\.html|\/)?)$/u;
+    const routes = /^\/(?:$|(?:index|collectie|diensten|about|contact|privacy)(?:\.html|\/)?)$/u;
     for (const link of document.querySelectorAll("a[href]")) {
       const href = link.getAttribute("href");
       if (!href || href.startsWith("#")) continue;
@@ -65,7 +65,7 @@
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 2800);
     try {
-      const response = await fetch(`/data/i18n/${selected}.json?v=2`, { signal: controller.signal });
+      const response = await fetch(`/data/i18n/${selected}.json?v=3`, { signal: controller.signal });
       if (!response.ok) return;
       const values = await response.json();
       if (!values || typeof values !== "object" || Array.isArray(values)) return;

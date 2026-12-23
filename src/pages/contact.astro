@@ -46,6 +46,7 @@ const scripts = ["/js/contact-form.js?v=language-1"];
           <textarea name="message" rows="8" required></textarea>
         </label>
 
+        <p class="contact-privacy-note">{"Wij gebruiken uw gegevens om uw bericht te behandelen. Lees hoe wij omgaan met uw persoonsgegevens:"} <a href="/privacy.html" target="_blank" rel="noopener">Privacy &amp; cookies</a>.</p>
         <button class="btn btn-gold" type="submit">Verstuur bericht</button>
 
         <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
@@ -53,3 +54,9 @@ const scripts = ["/js/contact-form.js?v=language-1"];
     </section>
   </main>
 </BaseLayout>
+
+<style>
+  .contact-privacy-note { font-size: 14px; line-height: 1.55; color: var(--muted); margin: 0 0 18px; }
+  .contact-privacy-note a { color: var(--gold-dark); text-decoration: underline; text-underline-offset: 3px; }
+  .contact-privacy-note a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+</style>
