@@ -241,8 +241,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   };
 
-  let captionOverrides;
-  const getCaptionOverrides = () => captionOverrides ??= loadCaptionOverrides();
+  const captionOverrides = loadCaptionOverrides();
 
   const makeTitle = (image, fallbackArtist, custom) => {
     if (typeof custom === "string" && custom.trim()) return custom.trim();
@@ -357,26 +356,41 @@ document.addEventListener("DOMContentLoaded", async () => {
     return works;
   };
 
-  // Request a folder only on opening; reuse loaded cards, allow retries.
+  // Warm only the first artist's list when idle; other lists load on demand.
+  // Fetching a list does not render cards or download artwork images.
+  const folderRequests = new Map();
+  const fetchFolder = (folder) => {
+    if (folderRequests.has(folder)) return folderRequests.get(folder);
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 15000);
+    const request = fetch(`/.netlify/functions/bunny-gallery?folder=${encodeURIComponent(folder)}`, { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      })
+      .catch((error) => {
+        folderRequests.delete(folder);
+        throw error;
+      })
+      .finally(() => window.clearTimeout(timer));
+    folderRequests.set(folder, request);
+    return request;
+  };
+  let openedGallery = false;
   const galleryLoads = new WeakMap();
   const loadGallery = (grid) => {
     const folder = grid.dataset.bunnyFolder;
     if (!folder) return Promise.resolve([]);
+    openedGallery = true;
     if (galleryLoads.has(grid)) return galleryLoads.get(grid);
 
     const loading = (async () => {
-      const controller = new AbortController();
-      const timer = window.setTimeout(() => controller.abort(), 15000);
       grid.setAttribute("aria-busy", "true");
       showGalleryMessage(grid, "Collectie wordt geladen…");
       try {
         const [images, captions] = await Promise.all([
-          fetch(`/.netlify/functions/bunny-gallery?folder=${encodeURIComponent(folder)}`, { signal: controller.signal })
-            .then((response) => {
-              if (!response.ok) throw new Error(`HTTP ${response.status}`);
-              return response.json();
-            }),
-          getCaptionOverrides(),
+          fetchFolder(folder),
+          captionOverrides,
         ]);
         return renderGallery(grid, Array.isArray(images) ? images : [], captions?.[folder]);
       } catch (error) {
@@ -385,7 +399,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         showGalleryMessage(grid, "De collectie kon niet automatisch worden geladen. Controleer de Bunny/Netlify instellingen.", true);
         return [];
       } finally {
-        window.clearTimeout(timer);
         grid.removeAttribute("aria-busy");
       }
     })();
@@ -415,4 +428,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   openPanelFromHash();
   window.addEventListener("hashchange", openPanelFromHash);
+
+  const warmFirstGallery = () => {
+    if (openedGallery || location.hash) return;
+    const folder = panels[0]?.querySelector(".collection-work-grid")?.dataset.bunnyFolder;
+    if (folder) fetchFolder(folder).catch(() => {});
+  };
+  if ("requestIdleCallback" in window) window.requestIdleCallback(warmFirstGallery, { timeout: 600 });
+  else window.setTimeout(warmFirstGallery, 350);
 });
