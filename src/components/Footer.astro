@@ -20,6 +20,7 @@
         <span>TikTok</span>
       </a>
       <a class="footer-privacy-link" href="/privacy.html">Privacy &amp; cookies</a>
+      <a class="footer-certificate-link" href="/diensten.html#echtheid-certificaten">Echtheid &amp; certificaten</a>
     </div>
   </div>
 </footer>
@@ -49,7 +50,8 @@
     padding: 0;
     line-height: 1.45;
   }
-  .footer-privacy-link {
+  .footer-privacy-link,
+  .footer-certificate-link {
     color: var(--gold-dark);
     font-size: 13px;
     line-height: 1.45;
@@ -57,7 +59,8 @@
     text-underline-offset: 3px;
     overflow-wrap: anywhere;
   }
-  .footer-privacy-link:focus-visible {
+  .footer-privacy-link:focus-visible,
+  .footer-certificate-link:focus-visible {
     outline: 2px solid var(--gold);
     outline-offset: 3px;
   }
@@ -75,10 +78,13 @@
       max-width: min(40vw, 170px);
       padding-inline-end: 0;
     }
-    .footer-privacy-link { font-size: 12px; }
+    .footer-privacy-link,
+    .footer-certificate-link { font-size: 12px; }
     .footer-details span { overflow-wrap: anywhere; }
   }
   @media (max-width: 680px) {
     .site-footer { padding-bottom: max(32px, calc(var(--language-bottom, 24px) + 8px)); }
+    .footer-links { gap: 3px; }
+    .footer-links .footer-social-link, .footer-privacy-link, .footer-certificate-link { line-height: 1.35; }
   }
 </style>

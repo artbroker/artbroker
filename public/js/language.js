@@ -65,7 +65,7 @@
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 2800);
     try {
-      const response = await fetch(`/data/i18n/${selected}.json?v=3`, { signal: controller.signal });
+      const response = await fetch(`/data/i18n/${selected}.json?v=4`, { signal: controller.signal });
       if (!response.ok) return;
       const values = await response.json();
       if (!values || typeof values !== "object" || Array.isArray(values)) return;
