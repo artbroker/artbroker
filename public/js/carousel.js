@@ -136,10 +136,25 @@ function initCarousels() {
       const second = carousel.children[1];
       const amount = first && second ? second.offsetLeft - first.offsetLeft : Math.min(carousel.clientWidth * 0.82, 560);
 
-      carousel.scrollBy({
-        left: amount * direction,
-        behavior: 'smooth'
-      });
+      if (carousel.id === carouselIds.artists && carousel.dataset.infiniteReady === 'true') {
+        // A backward arrow at the first tile should wrap seamlessly to the
+        // duplicate row, not look like a dead control.
+        const originals = carousel.children.length / 2;
+        const loop = carousel.children[originals].offsetLeft - first.offsetLeft;
+        let current = carousel.scrollLeft;
+        if (current >= loop) {
+          current %= loop;
+          carousel.scrollTo({ left: current, behavior: 'instant' });
+        }
+        if (direction < 0 && current < amount / 2) {
+          current += loop;
+          carousel.scrollTo({ left: current, behavior: 'instant' });
+        }
+        const target = (Math.round(current / amount) + direction) * amount;
+        carousel.scrollTo({ left: target, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      } else {
+        carousel.scrollBy({ left: amount * direction, behavior: 'smooth' });
+      }
     });
   });
 

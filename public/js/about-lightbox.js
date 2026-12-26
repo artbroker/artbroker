@@ -158,7 +158,17 @@ function initAboutMediaSlideshow() {
       tile.setAttribute('aria-pressed', isActive ? 'true' : 'false');
 
       if (isActive) {
-        tile.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        // Bring the selected archive tile into view only inside its horizontal rail.
+        // scrollIntoView also moved the entire page on first load, obscuring the heading.
+        if (categoryRail) {
+          const railBounds = categoryRail.getBoundingClientRect();
+          const tileBounds = tile.getBoundingClientRect();
+          if (tileBounds.left < railBounds.left - 1 || tileBounds.right > railBounds.right + 1) {
+            const left = categoryRail.scrollLeft + tileBounds.left - railBounds.left;
+            categoryRail.scrollTo({ left: Math.max(0, left),
+              behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+          }
+        }
       }
     });
   }
