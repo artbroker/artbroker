@@ -19,6 +19,8 @@
   --premium-card-shadow-hover: 0 6px 20px #10213512;
   --premium-media-shadow: none;
 }
+/* Suppress the browser’s transient blue tap overlay; keyboard focus remains visible. */
+html { -webkit-tap-highlight-color: transparent; }
 body { font-family: var(--sans); font-weight: 400; }
 .site-header { background: var(--bg); border-bottom: 1px solid var(--line); }
 .site-header .container.nav { width: min(1480px, calc(100% - 64px)); margin-inline:auto; }
@@ -223,7 +225,7 @@ body { font-family: var(--sans); font-weight: 400; }
 .media-category-nav,.media-slide-btn { aspect-ratio:1; height:auto; }
 .media-category-header { align-items:flex-start; }
 .media-category-kicker { white-space:normal; }
-:where(.hero-slide-btn,.carousel-btn,.media-category-nav,.media-slide-btn,.jump-to-top,.btn-gold):focus-visible { outline:2px solid var(--gold-dark); outline-offset:3px; }
+:is(.hero-slide-btn,.carousel-btn,.media-category-nav,.media-slide-btn,.jump-to-top,.btn-gold):focus-visible { outline:2px solid var(--gold-dark); outline-offset:3px; }
 .artist-panel summary:focus-visible { outline:2px solid var(--gold-dark); outline-offset:-3px; border-radius:inherit; }
 @media (max-width:680px) {
  .contact-page-shell.container { width:calc(100% - 28px); }
