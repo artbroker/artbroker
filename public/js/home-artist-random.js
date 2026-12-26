@@ -18,6 +18,21 @@
     const ribbon = card.querySelector('.artist-card-sold-clip');
     if (ribbon) ribbon.hidden = !sold;
   }
+  // The first visible previews start loading immediately. The rest remain lazy.
+  // A loading cue prevents slow CDN requests from leaving unexplained blank cards.
+  const visibleCards = new Set([...carousel.querySelectorAll('.artist-card')].slice(0, 3));
+  function setImageState(image, state) {
+    const frame = image.closest('.artist-card-picture');
+    if (frame) {
+      frame.dataset.imageState = state;
+      frame.setAttribute('aria-busy', String(state === 'loading'));
+    }
+  }
+  carousel.addEventListener('load', (event) => {
+    const image = event.target;
+    if (image instanceof HTMLImageElement && image.naturalWidth) setImageState(image, 'ready');
+  }, true);
+
   // Runs before the deferred infinite-carousel setup so clones use the same image.
   cards.forEach((card) => {
     const image = card.querySelector('img');
@@ -35,6 +50,9 @@
 
     const frame = document.createElement('div');
     frame.className = 'artist-card-picture';
+    frame.dataset.imageState = 'loading';
+    frame.setAttribute('aria-busy', 'true');
+    if (visibleCards.has(card)) image.loading = 'eager';
     image.before(frame);
     frame.append(image);
     const clip = document.createElement('div');
@@ -48,6 +66,7 @@
     markSold(card, choice.sold);
     if (choice.sold) soldCount++;
     image.src = choice.src;
+    if (image.complete && image.naturalWidth) setImageState(image, 'ready');
   });
   // If a file is removed, every clone of the affected artist gets the same
   // available fallback, or a neutral gallery photo if no available work remains.
@@ -59,12 +78,19 @@
     const fallback = new URL(image.dataset.fallbackSrc).href;
     const neutral = new URL(neutralPhoto).href;
     const replacement = image.src === fallback ? neutral : fallback;
-    if (image.src === replacement || image.src === neutral) return;
+    if (image.src === replacement || image.src === neutral) {
+      setImageState(image, 'unavailable');
+      return;
+    }
     carousel.querySelectorAll('.artist-card').forEach((copy) => {
       if (copy.dataset.artist !== card.dataset.artist) return;
       markSold(copy, false);
       const photo = copy.querySelector('img');
-      if (photo && photo.src !== replacement) photo.src = replacement;
+      if (photo && photo.src !== replacement) {
+        setImageState(photo, 'loading');
+        photo.src = replacement;
+        if (photo.complete && photo.naturalWidth) setImageState(photo, 'ready');
+      }
     });
   }, true);
 })();

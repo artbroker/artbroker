@@ -255,3 +255,21 @@ body { font-family: var(--sans); font-weight: 400; }
 @media (max-width:375px) {
  .media-category-rail { grid-auto-columns:100%; }
 }
+
+/* CDN previews may take a moment; indicate an actual loading state instead
+   of displaying an unexplained empty rectangle. */
+.artist-card-picture[data-image-state="loading"],
+.artist-card-picture[data-image-state="unavailable"] { background:linear-gradient(135deg,#eee6da,#e4dacc); }
+.artist-card-picture[data-image-state="loading"] img,
+.artist-card-picture[data-image-state="unavailable"] img { opacity:0; }
+.artist-card-picture[data-image-state="loading"]::after {
+ content:""; position:absolute; z-index:3; width:25px; height:25px;
+ inset:0; margin:auto; border:2px solid #b5a58d; border-top-color:var(--gold-dark);
+ border-radius:50%; pointer-events:none; animation:preview-loading .9s linear infinite;
+}
+.artist-card-picture[data-image-state="unavailable"]::after {
+ content:"◇"; position:absolute; inset:0; display:grid; place-items:center;
+ color:var(--gold-dark); font-size:32px; pointer-events:none;
+}
+@keyframes preview-loading { to { transform:rotate(1turn); } }
+@media (prefers-reduced-motion:reduce) { .artist-card-picture[data-image-state="loading"]::after { animation:none; } }
