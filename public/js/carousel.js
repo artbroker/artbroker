@@ -22,7 +22,7 @@ function setupInfiniteCarousel(carousel) {
   let paused = false;
   const speed = 0.22;
 
-  const getLoopWidth = () => carousel.scrollWidth / 2;
+  const getLoopWidth = () => carousel.children[originalItems.length].offsetLeft - carousel.children[0].offsetLeft;
 
   function normalizeScroll() {
     const loopWidth = getLoopWidth();
@@ -37,7 +37,7 @@ function setupInfiniteCarousel(carousel) {
   }
 
   function tick() {
-    if (!paused) {
+    if (!paused && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       carousel.scrollLeft += speed;
       normalizeScroll();
     }
@@ -132,7 +132,9 @@ function initCarousels() {
       }
 
       const direction = Number(button.dataset.dir);
-      const amount = Math.min(carousel.clientWidth * 0.82, 560);
+      const first = carousel.children[0];
+      const second = carousel.children[1];
+      const amount = first && second ? second.offsetLeft - first.offsetLeft : Math.min(carousel.clientWidth * 0.82, 560);
 
       carousel.scrollBy({
         left: amount * direction,

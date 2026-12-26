@@ -16,11 +16,13 @@ function initHeroTextSlider() {
     return;
   }
 
+  const dots = Array.from(hero.querySelectorAll("[data-hero-slide]"));
   let currentSlide = hero.classList.contains('is-slide-2') ? 1 : 0;
 
   function setSlide(index) {
     currentSlide = (index + slides.length) % slides.length;
     hero.classList.toggle('is-slide-2', currentSlide === 1);
+    dots.forEach((dot, index) => dot.setAttribute('aria-current', String(index === currentSlide)));
     prev.setAttribute('aria-disabled', 'false');
     next.setAttribute('aria-disabled', 'false');
   }
@@ -58,6 +60,7 @@ function initHeroTextSlider() {
     go(distance < 0 ? 1 : -1);
   }, { passive: true });
 
+  dots.forEach((dot, index) => dot.addEventListener('click', () => setSlide(index)));
   setSlide(currentSlide);
 }
 

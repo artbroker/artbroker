@@ -11,7 +11,7 @@ const artistImagePools = Object.fromEntries(
 );
 
 const head = "<meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>Artbroker International - Kunstspecialist sinds 1989</title>\n  <meta name=\"description\" content=\"Artbroker International is sinds 1989 specialist in moderne en hedendaagse kunst, taxaties, echtheidscertificaten en het werk van Herman Brood.\" />\n  <meta name=\"author\" content=\"Artbroker International\" />\n  <meta name=\"theme-color\" content=\"#fffaf1\" />\n  <link rel=\"canonical\" href=\"https://artbroker-int.nl/\" />\n  <meta property=\"og:site_name\" content=\"Artbroker International\" />\n  <meta property=\"og:type\" content=\"website\" />\n  <meta property=\"og:title\" content=\"Artbroker International - Kunstspecialist sinds 1989\" />\n  <meta property=\"og:description\" content=\"Artbroker International is sinds 1989 specialist in moderne en hedendaagse kunst, taxaties, echtheidscertificaten en het werk van Herman Brood.\" />\n  <meta property=\"og:url\" content=\"https://artbroker-int.nl/\" />\n  <meta property=\"og:image\" content=\"https://Artbroker.b-cdn.net/Gallery/20240322_135904.jpg\" />\n  <meta name=\"twitter:card\" content=\"summary_large_image\" />\n  <meta name=\"twitter:title\" content=\"Artbroker International - Kunstspecialist sinds 1989\" />\n  <meta name=\"twitter:description\" content=\"Artbroker International is sinds 1989 specialist in moderne en hedendaagse kunst, taxaties, echtheidscertificaten en het werk van Herman Brood.\" />\n  <meta name=\"twitter:image\" content=\"https://Artbroker.b-cdn.net/Gallery/20240322_135904.jpg\" />\n  <link rel=\"icon\" href=\"https://Artbroker.b-cdn.net/Logo%20e.d./favicon2.ico\" />\n  <link rel=\"preconnect\" href=\"https://Artbroker.b-cdn.net\" crossorigin />\n  <link rel=\"dns-prefetch\" href=\"//Artbroker.b-cdn.net\" />\n  <link rel=\"preload\" as=\"image\" href=\"https://Artbroker.b-cdn.net/Gallery/20240322_135904.jpg\" fetchpriority=\"high\" />\n\n  <link rel=\"stylesheet\" href=\"./css/base.css\" />\n  <link rel=\"stylesheet\" href=\"./css/header.css\" />\n  <link rel=\"stylesheet\" href=\"./css/main.css\" />\n  <link rel=\"stylesheet\" href=\"./css/footer.css\" />\n  <link rel=\"stylesheet\" href=\"./css/buttons.css\" />\n  <link rel=\"stylesheet\" href=\"./css/premium.css\" />\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@graph\": [\n      {\n        \"@type\": \"ArtGallery\",\n        \"@id\": \"https://artbroker-int.nl/#organization\",\n        \"name\": \"Artbroker International\",\n        \"url\": \"https://artbroker-int.nl/\",\n        \"logo\": \"https://Artbroker.b-cdn.net/Logo%20e.d./ArtbrokerLogo.png\",\n        \"image\": \"https://Artbroker.b-cdn.net/Gallery/20240322_135904.jpg\",\n        \"email\": \"info@artbroker-int.nl\",\n        \"foundingDate\": \"1989\",\n        \"description\": \"Artbroker International is specialist in moderne en hedendaagse kunst, popart, kunsttaxaties, echtheidscertificaten en het werk van Herman Brood.\",\n        \"knowsAbout\": [\n          \"moderne kunst\",\n          \"hedendaagse kunst\",\n          \"popart\",\n          \"kunsttaxatie\",\n          \"echtheidscertificaten\",\n          \"Herman Brood\"\n        ],\n        \"sameAs\": [\n          \"https://www.tiktok.com/@art.broker\"\n        ]\n      },\n      {\n        \"@type\": \"WebSite\",\n        \"@id\": \"https://artbroker-int.nl/#website\",\n        \"url\": \"https://artbroker-int.nl/\",\n        \"name\": \"Artbroker International\",\n        \"publisher\": {\n          \"@id\": \"https://artbroker-int.nl/#organization\"\n        },\n        \"inLanguage\": \"nl-NL\"\n      },\n      {\n        \"@type\": \"WebPage\",\n        \"@id\": \"https://artbroker-int.nl/#webpage\",\n        \"url\": \"https://artbroker-int.nl/\",\n        \"name\": \"Artbroker International - Kunstspecialist sinds 1989\",\n        \"description\": \"Artbroker International is sinds 1989 specialist in moderne en hedendaagse kunst, taxaties, echtheidscertificaten en het werk van Herman Brood.\",\n        \"isPartOf\": {\n          \"@id\": \"https://artbroker-int.nl/#website\"\n        },\n        \"about\": {\n          \"@id\": \"https://artbroker-int.nl/#organization\"\n        },\n        \"inLanguage\": \"nl-NL\"\n      }\n    ]\n  }\n  </script>";
-const scripts = ["/js/home-artist-random.js?v=1","/js/carousel.js","/js/mobile-hero.js"];
+const scripts = ["/js/home-artist-random.js?v=1","/js/carousel.js?v=2","/js/mobile-hero.js?v=2"];
 ---
 
 <BaseLayout head={head} scripts={scripts}>
@@ -28,11 +28,12 @@ const scripts = ["/js/home-artist-random.js?v=1","/js/carousel.js","/js/mobile-h
           <div class="hero-main">
             <div class="hero-copy-panel">
               <div class="eyebrow">Moderne & hedendaagse kunst</div>
-              <h1>Erkende Kunstexpert sinds 1989</h1>
+              <h1>Erkende Kunstexpert <span>sinds 1989</span></h1>
               <p>Gespecialiseerd in moderne kunst, popart en het officiële werk van Herman Brood. Deskundig, persoonlijk en betrouwbaar.</p>
 
               <div class="hero-actions">
                 <a class="btn btn-gold" href="./collectie.html">Bekijk collectie →</a>
+                <a class="hero-more" href="./about.html">Meer over ons →</a>
               </div>
             </div>
           </div>
@@ -52,6 +53,10 @@ const scripts = ["/js/home-artist-random.js?v=1","/js/carousel.js","/js/mobile-h
           <button class="hero-slide-btn hero-slide-prev" type="button" aria-label="Vorige tekst">‹</button>
           <button class="hero-slide-btn hero-slide-next" type="button" aria-label="Volgende tekst">›</button>
         </div>
+        <div class="hero-dots" aria-label="Hero tekst navigatie">
+          <button type="button" data-hero-slide="0" aria-label="Erkende Kunstexpert sinds 1989" aria-current="true"></button>
+          <button type="button" data-hero-slide="1" aria-label="Kunst met kennis, passie en vertrouwen." aria-current="false"></button>
+        </div>
       </div>
     </section>
 
@@ -59,10 +64,11 @@ const scripts = ["/js/home-artist-random.js?v=1","/js/carousel.js","/js/mobile-h
       <div class="container">
         <div class="center-heading">
           <div class="eyebrow">Ons aanbod</div>
+          <h2>Ontdek de collectie</h2>
         </div>
 
         <div class="carousel-wrap">
-          <button class="carousel-btn prev" data-carousel="artists" data-dir="-1">‹</button>
+          <button class="carousel-btn prev" data-carousel="artists" data-dir="-1" aria-label="Vorige kunstwerken">‹</button>
 
           <div class="carousel artist-carousel" id="artists-carousel" data-artist-image-pools={JSON.stringify(artistImagePools)}>
             <a class="artist-card" href="./collectie.html#herman-brood">
@@ -107,7 +113,7 @@ const scripts = ["/js/home-artist-random.js?v=1","/js/carousel.js","/js/mobile-h
             </a>
           </div>
 
-          <button class="carousel-btn next" data-carousel="artists" data-dir="1">›</button>
+          <button class="carousel-btn next" data-carousel="artists" data-dir="1" aria-label="Volgende kunstwerken">›</button>
         </div>
       </div>
     </section>

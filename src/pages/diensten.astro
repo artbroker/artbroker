@@ -93,20 +93,4 @@ const scripts: string[] = [];
   .diensten-panel h2 + .collectie-text { margin-top: 24px; }
   .diensten-panel summary:focus-visible { outline: 2px solid var(--gold-dark); outline-offset: 3px; border-radius: var(--premium-radius); }
 </style>
-<script>
-  function revealCertificate() {
-    if (location.hash !== '#echtheid-certificaten') return;
-    const target = document.getElementById('echtheid-certificaten');
-    const panel = target?.closest('details');
-    if (!target || !panel) return;
-    panel.open = true;
-    requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
-    const localeReady = (window as any).ArtbrokerLanguage?.ready;
-    if (localeReady) localeReady.then(() => {
-      if (location.hash === '#echtheid-certificaten' && panel.open) requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
-    });
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', revealCertificate, { once: true });
-  else revealCertificate();
-  window.addEventListener('hashchange', revealCertificate);
-</script>
+<script is:inline src="/js/diensten.js?v=1" defer></script>

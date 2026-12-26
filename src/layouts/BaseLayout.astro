@@ -17,6 +17,7 @@ const { head, scripts = [], lang = 'nl' } = Astro.props;
 <html lang={lang}>
   <head>
     <Fragment set:html={head} />
+    <link rel="stylesheet" href="/css/artbroker-2027.css?v=1" />
   </head>
   <body>
     <Header />
@@ -24,7 +25,7 @@ const { head, scripts = [], lang = 'nl' } = Astro.props;
     <Footer />
     <LanguageSwitcher />
 
-    <script is:inline src="/js/language.js?v=globe-6" defer></script>
+    <script is:inline src="/js/language.js?v=globe-7" defer></script>
 
     <script is:inline src="/js/site.js?v=language-1" defer></script>
     {scripts.map((script) => <script is:inline src={script} defer></script>)}
