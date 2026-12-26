@@ -1,5 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { artworks, isSold } from '../lib/artwork-catalog.mjs';
+
+// Reuse the current catalogue at build time: no additional Bunny list requests.
+const artistImagePools = Object.fromEntries(
+  [...new Set(artworks.map((work) => work.artist))].map((artist) => {
+    const works = artworks.filter((work) => work.artist === artist);
+    return [artist, works.map((work) => ({ src: work.image, sold: isSold(work.caption) }))];
+  })
+);
 
 const head = "<meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>Artbroker International - Kunstspecialist sinds 1989</title>\n  <meta name=\"description\" content=\"Artbroker International is sinds 1989 specialist in moderne en hedendaagse kunst, taxaties, echtheidscertificaten en het werk van Herman Brood.\" />\n  <meta name=\"author\" content=\"Artbroker International\" />\n  <meta name=\"theme-color\" content=\"#fffaf1\" />\n  <link rel=\"canonical\" href=\"https://artbroker-int.nl/\" />\n  <meta property=\"og:site_name\" content=\"Artbroker International\" />\n  <meta property=\"og:type\" content=\"website\" />\n  <meta property=\"og:title\" content=\"Artbroker International - Kunstspecialist sinds 1989\" />\n  <meta property=\"og:description\" content=\"Artbroker International is sinds 1989 specialist in moderne en hedendaagse kunst, taxaties, echtheidscertificaten en het werk van Herman Brood.\" />\n  <meta property=\"og:url\" content=\"https://artbroker-int.nl/\" />\n  <meta property=\"og:image\" content=\"https://Artbroker.b-cdn.net/Gallery/20240322_135904.jpg\" />\n  <meta name=\"twitter:card\" content=\"summary_large_image\" />\n  <meta name=\"twitter:title\" content=\"Artbroker International - Kunstspecialist sinds 1989\" />\n  <meta name=\"twitter:description\" content=\"Artbroker International is sinds 1989 specialist in moderne en hedendaagse kunst, taxaties, echtheidscertificaten en het werk van Herman Brood.\" />\n  <meta name=\"twitter:image\" content=\"https://Artbroker.b-cdn.net/Gallery/20240322_135904.jpg\" />\n  <link rel=\"icon\" href=\"https://Artbroker.b-cdn.net/Logo%20e.d./favicon2.ico\" />\n  <link rel=\"preconnect\" href=\"https://Artbroker.b-cdn.net\" crossorigin />\n  <link rel=\"dns-prefetch\" href=\"//Artbroker.b-cdn.net\" />\n  <link rel=\"preload\" as=\"image\" href=\"https://Artbroker.b-cdn.net/Gallery/20240322_135904.jpg\" fetchpriority=\"high\" />\n\n  <link rel=\"stylesheet\" href=\"./css/base.css\" />\n  <link rel=\"stylesheet\" href=\"./css/header.css\" />\n  <link rel=\"stylesheet\" href=\"./css/main.css\" />\n  <link rel=\"stylesheet\" href=\"./css/footer.css\" />\n  <link rel=\"stylesheet\" href=\"./css/buttons.css\" />\n  <link rel=\"stylesheet\" href=\"./css/premium.css\" />\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@graph\": [\n      {\n        \"@type\": \"ArtGallery\",\n        \"@id\": \"https://artbroker-int.nl/#organization\",\n        \"name\": \"Artbroker International\",\n        \"url\": \"https://artbroker-int.nl/\",\n        \"logo\": \"https://Artbroker.b-cdn.net/Logo%20e.d./ArtbrokerLogo.png\",\n        \"image\": \"https://Artbroker.b-cdn.net/Gallery/20240322_135904.jpg\",\n        \"email\": \"info@artbroker-int.nl\",\n        \"foundingDate\": \"1989\",\n        \"description\": \"Artbroker International is specialist in moderne en hedendaagse kunst, popart, kunsttaxaties, echtheidscertificaten en het werk van Herman Brood.\",\n        \"knowsAbout\": [\n          \"moderne kunst\",\n          \"hedendaagse kunst\",\n          \"popart\",\n          \"kunsttaxatie\",\n          \"echtheidscertificaten\",\n          \"Herman Brood\"\n        ],\n        \"sameAs\": [\n          \"https://www.tiktok.com/@art.broker\"\n        ]\n      },\n      {\n        \"@type\": \"WebSite\",\n        \"@id\": \"https://artbroker-int.nl/#website\",\n        \"url\": \"https://artbroker-int.nl/\",\n        \"name\": \"Artbroker International\",\n        \"publisher\": {\n          \"@id\": \"https://artbroker-int.nl/#organization\"\n        },\n        \"inLanguage\": \"nl-NL\"\n      },\n      {\n        \"@type\": \"WebPage\",\n        \"@id\": \"https://artbroker-int.nl/#webpage\",\n        \"url\": \"https://artbroker-int.nl/\",\n        \"name\": \"Artbroker International - Kunstspecialist sinds 1989\",\n        \"description\": \"Artbroker International is sinds 1989 specialist in moderne en hedendaagse kunst, taxaties, echtheidscertificaten en het werk van Herman Brood.\",\n        \"isPartOf\": {\n          \"@id\": \"https://artbroker-int.nl/#website\"\n        },\n        \"about\": {\n          \"@id\": \"https://artbroker-int.nl/#organization\"\n        },\n        \"inLanguage\": \"nl-NL\"\n      }\n    ]\n  }\n  </script>";
 const scripts = ["/js/carousel.js","/js/mobile-hero.js"];
@@ -98,6 +107,76 @@ const scripts = ["/js/carousel.js","/js/mobile-hero.js"];
             </a>
           </div>
 
+          <script is:inline define:vars={{ artistImagePools }}>
+            (() => {
+              const carousel = document.getElementById('artists-carousel');
+              if (!carousel) return;
+              // Randomize the artist order to avoid always favoring the first artists.
+              // The visual cards themselves keep their existing order in the carousel.
+              const cards = [...carousel.querySelectorAll('.artist-card')];
+              for (let i = cards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [cards[i], cards[j]] = [cards[j], cards[i]];
+              }
+              const neutralPhoto = 'https://Artbroker.b-cdn.net/Gallery/20240322_135904.jpg';
+              const maxSold = 3;
+              let soldCount = 0;
+              function markSold(card, sold) {
+                card.dataset.sold = String(sold);
+                const ribbon = card.querySelector('.artist-card-sold-clip');
+                if (ribbon) ribbon.hidden = !sold;
+              }
+              // Runs before the deferred infinite-carousel setup so clones use the same image.
+              cards.forEach((card) => {
+                const image = card.querySelector('img');
+                const artist = card.hash.slice(1);
+                const pool = artistImagePools[artist] || [];
+                if (!image) return;
+                card.dataset.artist = artist;
+                const available = pool.filter((work) => !work.sold);
+                const original = image.getAttribute('src');
+                const fallback = available.find((work) => new URL(work.src).href === new URL(original).href)
+                  || available[0] || { src: neutralPhoto, sold: false };
+                const candidates = soldCount < maxSold ? pool : available;
+                const choice = candidates.length
+                  ? candidates[Math.floor(Math.random() * candidates.length)] : fallback;
+
+                const frame = document.createElement('div');
+                frame.className = 'artist-card-picture';
+                image.before(frame);
+                frame.append(image);
+                const clip = document.createElement('div');
+                clip.className = 'artist-card-sold-clip';
+                const ribbon = document.createElement('div');
+                ribbon.className = 'artist-card-sold-ribbon';
+                ribbon.textContent = 'Verkocht';
+                clip.append(ribbon);
+                frame.append(clip);
+                image.dataset.fallbackSrc = fallback.src;
+                markSold(card, choice.sold);
+                if (choice.sold) soldCount++;
+                image.src = choice.src;
+              });
+              // If a file is removed, every clone of the affected artist gets the same
+              // available fallback, or a neutral gallery photo if no available work remains.
+              carousel.addEventListener('error', (event) => {
+                const image = event.target;
+                if (!(image instanceof HTMLImageElement) || !image.dataset.fallbackSrc) return;
+                const card = image.closest('.artist-card');
+                if (!card) return;
+                const fallback = new URL(image.dataset.fallbackSrc).href;
+                const neutral = new URL(neutralPhoto).href;
+                const replacement = image.src === fallback ? neutral : fallback;
+                if (image.src === replacement || image.src === neutral) return;
+                carousel.querySelectorAll('.artist-card').forEach((copy) => {
+                  if (copy.dataset.artist !== card.dataset.artist) return;
+                  markSold(copy, false);
+                  const photo = copy.querySelector('img');
+                  if (photo && photo.src !== replacement) photo.src = replacement;
+                });
+              }, true);
+            })();
+          </script>
           <button class="carousel-btn next" data-carousel="artists" data-dir="1">›</button>
         </div>
       </div>
@@ -114,3 +193,47 @@ const scripts = ["/js/carousel.js","/js/mobile-hero.js"];
     <textarea name="message"></textarea>
   </form>
 </BaseLayout>
+
+<style is:global>
+  .artist-card .artist-card-picture {
+    position: relative;
+    width: max-content;
+    margin-inline: auto;
+  }
+  .artist-card .artist-card-sold-clip {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    overflow: hidden;
+    border-radius: var(--premium-radius, 14px);
+    pointer-events: none;
+  }
+  .artist-card .artist-card-sold-clip[hidden] { display: none; }
+  .artist-card .artist-card-sold-ribbon {
+    position: absolute;
+    right: 25px;
+    bottom: 25px;
+    width: 112px;
+    height: 19px;
+    transform: translate(50%, 50%) rotate(-45deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background: linear-gradient(#a43543, #8f2432 45%, #781d29);
+    border-block: 1px solid #d4a45f;
+    box-shadow: inset 0 2px rgba(255,234,190,.17), inset 0 -2px rgba(46,9,13,.25), 0 1px 5px rgba(45,12,13,.45);
+    color: #fff8e8;
+    font: 700 10px/1 Georgia, serif;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+  }
+  .artist-card .artist-card-sold-ribbon::before,
+  .artist-card .artist-card-sold-ribbon::after {
+    content: "";
+    flex: 0 0 3px;
+    height: 3px;
+    background: #e6ba76;
+    transform: rotate(45deg);
+  }
+</style>
