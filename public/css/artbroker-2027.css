@@ -112,11 +112,40 @@ body { font-family: var(--sans); font-weight: 400; }
 .artist-panel::before,.collection-work-card::before { content:none; }
 .artist-panel summary { font:500 clamp(20px,2.2vw,26px)/1.25 var(--sans); color:var(--ink); min-height:68px; }
 .artist-panel-content { background:transparent; border-radius:0 0 12px 12px; }
-.collection-work-grid { gap:20px; }
-.collection-work-card { overflow:hidden; }
-.collection-work-card img,.collection-work-card:hover img,.collection-work-card:focus-within img { background:#f4efe7; border:0; border-radius:10px 10px 0 0; box-shadow:none; transform:none; filter:none; }
-.collection-work-card .collection-sold-badge { border-radius:10px 10px 0 0; }
-.collection-work-card figcaption { color:var(--ink); font-weight:500; background:none; -webkit-text-fill-color:currentColor; text-shadow:none; overflow-wrap:anywhere; }
+.collection-work-grid { gap:28px 20px; }
+/* The artist panel is the only surrounding frame; artworks sit directly on it. */
+.collectie-page .collection-work-card,
+.collectie-page .collection-work-card:hover,
+.collectie-page .collection-work-card:focus-within {
+ background:transparent; border:0; border-radius:0; box-shadow:none;
+ overflow:visible; transform:none; transition:none;
+}
+.collectie-page .collection-work-card img,
+.collectie-page .collection-work-card:hover img,
+.collectie-page .collection-work-card:focus-within img {
+ background:transparent; border:0; border-radius:0; box-shadow:none;
+ transform:none; filter:none; object-fit:contain;
+}
+/* Match the ribbon clip to the contained image, not the transparent grid cell. */
+.collectie-page .collection-photo-open { --art-frame-ratio:1.282051282; }
+.collectie-page .collection-work-card .collection-sold-badge {
+ border-radius:0;
+ inset:50% auto auto 50%;
+ width:min(100%,calc(100% * var(--art-photo-ratio,var(--art-frame-ratio)) / var(--art-frame-ratio)));
+ height:min(100%,calc(100% * var(--art-frame-ratio) / var(--art-photo-ratio,var(--art-frame-ratio))));
+ transform:translate(-50%,-50%);
+ container-type:inline-size;
+}
+.collectie-page .collection-work-card .collection-sold-ribbon {
+ --ribbon-distance:clamp(22px,28cqw,42px);
+ width:clamp(90px,95cqw,156px);
+ font-size:clamp(8px,8cqw,12px);
+}
+.collectie-page .collection-work-card figcaption {
+ padding:10px 0 0; text-align:center; color:var(--ink); font-weight:500;
+ background:none; -webkit-text-fill-color:currentColor; text-shadow:none; overflow-wrap:anywhere;
+}
+.collectie-page .collection-work-card figcaption a:focus-visible { outline:2px solid var(--gold-dark); outline-offset:3px; }
 .collection-subtitle,.artwork-caption,.artwork-eyebrow { font-weight:600; }
 .media-category-tile { overflow:hidden; }
 .media-category-tile.is-active { border-color:var(--gold); }
@@ -179,8 +208,8 @@ body { font-family: var(--sans); font-weight: 400; }
  .artist-card span:not(.artist-card-sold-ribbon) { font-size:13px; letter-spacing:.13em; }
  .artist-panel summary { padding:15px 17px; min-height:60px; }
  .artist-panel-content { padding:18px; }
- .collection-work-grid { gap:12px; }
- .collection-work-card figcaption { padding:10px; font-size:12px; }
+ .collection-work-grid { gap:18px 12px; }
+ .collectie-page .collection-work-card figcaption { padding:8px 0 0; font-size:12px; }
  .media-category-title { font-size:14px; white-space:normal; display:block; }
  .site-footer { padding-top:22px; }
 }
@@ -281,3 +310,7 @@ body { font-family: var(--sans); font-weight: 400; }
 }
 @keyframes preview-loading { to { transform:rotate(1turn); } }
 @media (prefers-reduced-motion:reduce) { .artist-card-picture[data-image-state="loading"]::after { animation:none; } }
+
+@media (max-width:780px) {
+ .collectie-page .collection-photo-open { --art-frame-ratio:1.162790698; }
+}

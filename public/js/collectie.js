@@ -336,6 +336,15 @@ document.addEventListener("DOMContentLoaded", async () => {
         label.textContent = t("VERKOCHT");
         badge.append(label);
         badge.setAttribute("aria-hidden", "true");
+        // Fit the existing sold ribbon to the visible artwork inside its
+        // transparent, contain-fitted grid cell.
+        const fitSoldRibbon = () => {
+          if (img.naturalWidth && img.naturalHeight) {
+            badge.style.setProperty("--art-photo-ratio", img.naturalWidth / img.naturalHeight);
+          }
+        };
+        img.addEventListener("load", fitSoldRibbon);
+        fitSoldRibbon();
         photoButton.append(badge);
       }
       const index = works.length;
